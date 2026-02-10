@@ -1,55 +1,116 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <title>Gestão de apresentações</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f8;
-      text-align: center;
-      padding: 40px;
-    }
-    h1 { color: #2c3e50; }
-    .box {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      width: 350px;
-      margin: auto;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
-    input, button {
-      margin: 10px 0;
-      padding: 10px;
-      width: 90%;
-      font-size: 16px;
-    }
-    button {
-      background: #2c3e50;
-      color: white;
-      border: none;
-      cursor: pointer;
-    }
-    .resultado {
-      margin-top: 20px;
-      text-align: left;
-      max-height: 300px;
-      overflow-y: auto;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CronoBanca • Sistema de Bancas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: #333;
+}
+
+header {
+  background: white;
+  padding: 20px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 22px;
+  color: #2c5364;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.container {
+  max-width: 800px;
+  margin: 40px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+h2 { margin-top: 0; }
+
+input, button {
+  padding: 12px;
+  margin: 8px 0;
+  width: 100%;
+  font-size: 16px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #2c5364;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.btn-secondary {
+  background: #6c757d;
+}
+
+.resultado {
+  margin-top: 25px;
+}
+
+.card {
+  background: #f4f6f8;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  border-left: 5px solid #2c5364;
+}
+
+.editavel {
+  background: #fff8e1;
+  border-left-color: #ff9800;
+}
+
+footer {
+  text-align: center;
+  padding: 15px;
+  color: white;
+  font-size: 14px;
+}
+</style>
 </head>
+
 <body>
 
-  <h1>⏱ Gestão de apresentações</h1>
-  <div class="box">
-    <input type="number" id="total" placeholder="Quantidade de apresentações">
-    <input type="time" id="inicio">
-    <button onclick="calcular()">Calcular Cronograma</button>
-    <div class="resultado" id="resultado"></div>
-  </div>
+<header>⏱ CronoBanca • Gestão de Apresentações</header>
+
+<div class="container">
+  <h2>Configurar Banca</h2>
+
+  <input type="number" id="total" placeholder="Quantidade de apresentações">
+  <input type="time" id="inicio">
+
+  <button onclick="calcular()">Gerar Cronograma</button>
+  <button class="btn-secondary" onclick="limpar()">Limpar</button>
+
+  <div class="resultado" id="resultado"></div>
+</div>
+
+<footer>Sistema automático de cronograma de bancas acadêmicas</footer>
 
 <script>
+let tempoAluno = 5;
+let tempoBanca = 15;
+let tempoTotal = tempoAluno + tempoBanca;
+
 function calcular() {
   let total = parseInt(document.getElementById("total").value);
   let inicio = document.getElementById("inicio").value;
@@ -63,9 +124,6 @@ function calcular() {
   resultadoDiv.innerHTML = "";
 
   let [hora, minuto] = inicio.split(":").map(Number);
-  let tempoAluno = 5;
-  let tempoBanca = 15;
-  let tempoTotal = tempoAluno + tempoBanca;
 
   for (let i = 1; i <= total; i++) {
     let inicioAluno = new Date(0, 0, 0, hora, minuto);
@@ -73,9 +131,14 @@ function calcular() {
     let fimTotal = new Date(inicioAluno.getTime() + tempoTotal * 60000);
 
     resultadoDiv.innerHTML += `
-      <b>Apresentação ${i}</b><br>
-      Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
-      Banca: ${formatar(fimAluno)} → ${formatar(fimTotal)}<hr>
+      <div class="card" id="card${i}">
+        <strong>Apresentação ${i}</strong><br>
+        Aluno: <span class="inicio">${formatar(inicioAluno)}</span> → 
+        <span class="fimAluno">${formatar(fimAluno)}</span><br>
+        Banca: <span class="inicioBanca">${formatar(fimAluno)}</span> → 
+        <span class="fimTotal">${formatar(fimTotal)}</span><br>
+        <button onclick="editar(${i})">Editar horário</button>
+      </div>
     `;
 
     hora = fimTotal.getHours();
@@ -85,6 +148,33 @@ function calcular() {
 
 function formatar(data) {
   return data.toTimeString().slice(0,5);
+}
+
+function limpar() {
+  document.getElementById("resultado").innerHTML = "";
+  document.getElementById("total").value = "";
+  document.getElementById("inicio").value = "";
+}
+
+function editar(id) {
+  let novoInicio = prompt("Novo horário de início (HH:MM):");
+  if (!novoInicio) return;
+
+  let [hora, minuto] = novoInicio.split(":").map(Number);
+
+  let inicioAluno = new Date(0, 0, 0, hora, minuto);
+  let fimAluno = new Date(inicioAluno.getTime() + tempoAluno * 60000);
+  let fimTotal = new Date(inicioAluno.getTime() + tempoTotal * 60000);
+
+  let card = document.getElementById("card" + id);
+  card.classList.add("editavel");
+
+  card.innerHTML = `
+    <strong>Apresentação ${id} (editado)</strong><br>
+    Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
+    Banca: ${formatar(fimAluno)} → ${formatar(fimTotal)}<br>
+    <button onclick="editar(${id})">Editar novamente</button>
+  `;
 }
 </script>
 
