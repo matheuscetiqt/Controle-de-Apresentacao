@@ -51,7 +51,6 @@ button {
   border: none;
   cursor: pointer;
   font-weight: 600;
-  transition: 0.2s;
 }
 
 button:hover { background: #003366; }
@@ -71,13 +70,6 @@ button:hover { background: #003366; }
 .editavel {
   background: #fff3e6;
   border-left-color: #0055A5;
-}
-
-footer {
-  text-align: center;
-  padding: 15px;
-  color: white;
-  font-size: 14px;
 }
 </style>
 </head>
@@ -104,10 +96,8 @@ footer {
   <div class="resultado" id="resultado"></div>
 </div>
 
-<footer>Sistema automático de cronograma de bancas acadêmicas</footer>
-
 <script>
-let tempoBanca = 10;
+const tempoBanca = 10; // FIXO
 
 function calcular() {
   let total = parseInt(document.getElementById("total").value);
@@ -125,21 +115,25 @@ function calcular() {
   let [hora, minuto] = inicio.split(":").map(Number);
 
   for (let i = 1; i <= total; i++) {
+
     let inicioAluno = new Date(0, 0, 0, hora, minuto);
     let fimAluno = new Date(inicioAluno.getTime() + tempoAluno * 60000);
-    let fimTotal = new Date(inicioAluno.getTime() + tempoBanca * 60000);
+
+    let inicioBanca = fimAluno;
+    let fimBanca = new Date(inicioBanca.getTime() + tempoBanca * 60000);
 
     resultadoDiv.innerHTML += `
       <div class="card" id="card${i}">
         <strong>Apresentação ${i}</strong><br>
-        Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
-        Banca: ${formatar(fimAluno)} → ${formatar(fimTotal)}<br>
+        👨‍🎓 Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
+        👩‍🏫 Banca: ${formatar(inicioBanca)} → ${formatar(fimBanca)}<br>
+        ⏳ Total: ${tempoAluno + tempoBanca} minutos<br>
         <button onclick="editar(${i})">Editar horário</button>
       </div>
     `;
 
-    hora = fimTotal.getHours();
-    minuto = fimTotal.getMinutes();
+    hora = fimBanca.getHours();
+    minuto = fimBanca.getMinutes();
   }
 }
 
@@ -163,15 +157,16 @@ function editar(id) {
 
   let inicioAluno = new Date(0, 0, 0, hora, minuto);
   let fimAluno = new Date(inicioAluno.getTime() + tempoAluno * 60000);
-  let fimTotal = new Date(inicioAluno.getTime() + tempoBanca * 60000);
+  let fimBanca = new Date(fimAluno.getTime() + tempoBanca * 60000);
 
   let card = document.getElementById("card" + id);
   card.classList.add("editavel");
 
   card.innerHTML = `
     <strong>Apresentação ${id} (editado)</strong><br>
-    Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
-    Banca: ${formatar(fimAluno)} → ${formatar(fimTotal)}<br>
+    👨‍🎓 Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
+    👩‍🏫 Banca: ${formatar(fimAluno)} → ${formatar(fimBanca)}<br>
+    ⏳ Total: ${tempoAluno + tempoBanca} minutos<br>
     <button onclick="editar(${id})">Editar novamente</button>
   `;
 }
