@@ -7,6 +7,9 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 
+<!-- BIBLIOTECA PARA GERAR EXCEL -->
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
 <style>
 body {
   font-family: 'Inter', sans-serif;
@@ -92,12 +95,14 @@ button:hover { background: #003366; }
 
   <button onclick="calcular()">Gerar Cronograma</button>
   <button class="btn-secondary" onclick="limpar()">Limpar</button>
+  <button onclick="baixarExcel()">📥 Baixar em Excel</button>
 
   <div class="resultado" id="resultado"></div>
 </div>
 
 <script>
-const tempoBanca = 10; // FIXO
+const tempoBanca = 10;
+let dadosExcel = [];
 
 function calcular() {
   let total = parseInt(document.getElementById("total").value);
@@ -109,8 +114,8 @@ function calcular() {
     return;
   }
 
-  let resultadoDiv = document.getElementById("resultado");
-  resultadoDiv.innerHTML = "";
+  dadosExcel = [];
+  document.getElementById("resultado").innerHTML = "";
 
   let [hora, minuto] = inicio.split(":").map(Number);
 
@@ -118,11 +123,10 @@ function calcular() {
 
     let inicioAluno = new Date(0, 0, 0, hora, minuto);
     let fimAluno = new Date(inicioAluno.getTime() + tempoAluno * 60000);
-
     let inicioBanca = fimAluno;
     let fimBanca = new Date(inicioBanca.getTime() + tempoBanca * 60000);
 
-    resultadoDiv.innerHTML += `
+    document.getElementById("resultado").innerHTML += `
       <div class="card" id="card${i}">
         <strong>Apresentação ${i}</strong><br>
         👨‍🎓 Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
@@ -131,6 +135,15 @@ function calcular() {
         <button onclick="editar(${i})">Editar horário</button>
       </div>
     `;
+
+    dadosExcel.push({
+      "Apresentação": i,
+      "Início Aluno": formatar(inicioAluno),
+      "Fim Aluno": formatar(fimAluno),
+      "Início Banca": formatar(inicioBanca),
+      "Fim Banca": formatar(fimBanca),
+      "Duração Total (min)": tempoAluno + tempoBanca
+    });
 
     hora = fimBanca.getHours();
     minuto = fimBanca.getMinutes();
@@ -146,6 +159,7 @@ function limpar() {
   document.getElementById("total").value = "";
   document.getElementById("inicio").value = "";
   document.getElementById("tempoAluno").value = "";
+  dadosExcel = [];
 }
 
 function editar(id) {
@@ -169,6 +183,18 @@ function editar(id) {
     ⏳ Total: ${tempoAluno + tempoBanca} minutos<br>
     <button onclick="editar(${id})">Editar novamente</button>
   `;
+}
+
+function baixarExcel() {
+  if (dadosExcel.length === 0) {
+    alert("Gere o cronograma primeiro!");
+    return;
+  }
+
+  const ws = XLSX.utils.json_to_sheet(dadosExcel);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Cronograma");
+  XLSX.writeFile(wb, "Cronograma_Bancas.xlsx");
 }
 </script>
 
