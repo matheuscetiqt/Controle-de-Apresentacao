@@ -11,17 +11,17 @@
 body {
   font-family: 'Inter', sans-serif;
   margin: 0;
-  background: #F4F6F8;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
   color: #333;
 }
 
 header {
-  background: #003366;
+  background: white;
   padding: 20px;
   text-align: center;
   font-weight: 600;
   font-size: 22px;
-  color: white;
+  color: #2c5364;
   box-shadow: 0 3px 10px rgba(0,0,0,0.1);
 }
 
@@ -31,13 +31,10 @@ header {
   background: white;
   padding: 30px;
   border-radius: 12px;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
 }
 
-h2 {
-  margin-top: 0;
-  color: #003366;
-}
+h2 { margin-top: 0; }
 
 input, button {
   padding: 12px;
@@ -49,7 +46,7 @@ input, button {
 }
 
 button {
-  background: #0055A5;
+  background: #2c5364;
   color: white;
   border: none;
   cursor: pointer;
@@ -58,15 +55,11 @@ button {
 }
 
 button:hover {
-  background: #003366;
+  opacity: 0.9;
 }
 
 .btn-secondary {
-  background: #F37021;
-}
-
-.btn-secondary:hover {
-  opacity: 0.9;
+  background: #6c757d;
 }
 
 .resultado {
@@ -74,23 +67,21 @@ button:hover {
 }
 
 .card {
-  background: #ffffff;
+  background: #f4f6f8;
   padding: 15px;
   border-radius: 8px;
   margin-bottom: 10px;
-  border-left: 6px solid #F37021;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border-left: 5px solid #2c5364;
 }
 
 .editavel {
-  background: #fff3e6;
-  border-left-color: #0055A5;
+  background: #fff8e1;
+  border-left-color: #ff9800;
 }
 
 footer {
   text-align: center;
   padding: 15px;
-  background: #003366;
   color: white;
   font-size: 14px;
 }
@@ -142,10 +133,10 @@ function calcular() {
     resultadoDiv.innerHTML += `
       <div class="card" id="card${i}">
         <strong>Apresentação ${i}</strong><br>
-        Aluno: <span>${formatar(inicioAluno)}</span> → 
-        <span>${formatar(fimAluno)}</span><br>
-        Banca: <span>${formatar(fimAluno)}</span> → 
-        <span>${formatar(fimTotal)}</span><br>
+        Aluno: <span class="inicio">${formatar(inicioAluno)}</span> → 
+        <span class="fimAluno">${formatar(fimAluno)}</span><br>
+        Banca: <span class="inicioBanca">${formatar(fimAluno)}</span> → 
+        <span class="fimTotal">${formatar(fimTotal)}</span><br>
         <button onclick="editar(${i})">Editar horário</button>
       </div>
     `;
