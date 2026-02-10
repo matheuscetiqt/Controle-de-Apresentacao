@@ -34,12 +34,9 @@ header {
   box-shadow: 0 8px 25px rgba(0,0,0,0.15);
 }
 
-h2 { 
-  margin-top: 0; 
-  color: #003366;
-}
+h2 { margin-top: 0; color: #003366; }
 
-input, button {
+input, select, button {
   padding: 12px;
   margin: 8px 0;
   width: 100%;
@@ -57,17 +54,11 @@ button {
   transition: 0.2s;
 }
 
-button:hover {
-  background: #003366;
-}
+button:hover { background: #003366; }
 
-.btn-secondary {
-  background: #F37021;
-}
+.btn-secondary { background: #F37021; }
 
-.resultado {
-  margin-top: 25px;
-}
+.resultado { margin-top: 25px; }
 
 .card {
   background: #f4f6f8;
@@ -101,6 +92,12 @@ footer {
   <input type="number" id="total" placeholder="Quantidade de apresentações">
   <input type="time" id="inicio">
 
+  <select id="tempoAluno">
+    <option value="">Tempo de fala do aluno</option>
+    <option value="5">Aluno — 5 minutos</option>
+    <option value="10">Aluno — 10 minutos</option>
+  </select>
+
   <button onclick="calcular()">Gerar Cronograma</button>
   <button class="btn-secondary" onclick="limpar()">Limpar</button>
 
@@ -110,15 +107,14 @@ footer {
 <footer>Sistema automático de cronograma de bancas acadêmicas</footer>
 
 <script>
-let tempoAluno = 5;
-let tempoBanca = 15;
-let tempoTotal = tempoAluno + tempoBanca;
+let tempoBanca = 10;
 
 function calcular() {
   let total = parseInt(document.getElementById("total").value);
   let inicio = document.getElementById("inicio").value;
+  let tempoAluno = parseInt(document.getElementById("tempoAluno").value);
 
-  if (!total || !inicio) {
+  if (!total || !inicio || !tempoAluno) {
     alert("Preencha todos os campos!");
     return;
   }
@@ -131,15 +127,13 @@ function calcular() {
   for (let i = 1; i <= total; i++) {
     let inicioAluno = new Date(0, 0, 0, hora, minuto);
     let fimAluno = new Date(inicioAluno.getTime() + tempoAluno * 60000);
-    let fimTotal = new Date(inicioAluno.getTime() + tempoTotal * 60000);
+    let fimTotal = new Date(inicioAluno.getTime() + tempoBanca * 60000);
 
     resultadoDiv.innerHTML += `
       <div class="card" id="card${i}">
         <strong>Apresentação ${i}</strong><br>
-        Aluno: <span class="inicio">${formatar(inicioAluno)}</span> → 
-        <span class="fimAluno">${formatar(fimAluno)}</span><br>
-        Banca: <span class="inicioBanca">${formatar(fimAluno)}</span> → 
-        <span class="fimTotal">${formatar(fimTotal)}</span><br>
+        Aluno: ${formatar(inicioAluno)} → ${formatar(fimAluno)}<br>
+        Banca: ${formatar(fimAluno)} → ${formatar(fimTotal)}<br>
         <button onclick="editar(${i})">Editar horário</button>
       </div>
     `;
@@ -157,17 +151,19 @@ function limpar() {
   document.getElementById("resultado").innerHTML = "";
   document.getElementById("total").value = "";
   document.getElementById("inicio").value = "";
+  document.getElementById("tempoAluno").value = "";
 }
 
 function editar(id) {
   let novoInicio = prompt("Novo horário de início (HH:MM):");
   if (!novoInicio) return;
 
+  let tempoAluno = parseInt(document.getElementById("tempoAluno").value);
   let [hora, minuto] = novoInicio.split(":").map(Number);
 
   let inicioAluno = new Date(0, 0, 0, hora, minuto);
   let fimAluno = new Date(inicioAluno.getTime() + tempoAluno * 60000);
-  let fimTotal = new Date(inicioAluno.getTime() + tempoTotal * 60000);
+  let fimTotal = new Date(inicioAluno.getTime() + tempoBanca * 60000);
 
   let card = document.getElementById("card" + id);
   card.classList.add("editavel");
